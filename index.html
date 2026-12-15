@@ -80,7 +80,11 @@
   .lampglow { position:absolute; width:60vw; height:40vh; left:20vw; top:-6vh; border-radius:50%; background:radial-gradient(circle,rgba(255,214,120,.45),rgba(255,214,120,0) 70%); }
   .spark { position:absolute; font-size:18px; animation:twinkle 2.4s ease-in-out infinite; opacity:.7; }
   @keyframes twinkle { 0%,100%{opacity:.15; transform:scale(.7)} 50%{opacity:.9; transform:scale(1.15)} }
-  .ent[data-type="target"] { filter:drop-shadow(0 0 10px rgba(255,215,0,.95)) drop-shadow(0 6px 8px rgba(0,0,0,.45)); animation:glowPulse 2.1s ease-in-out infinite; }
+  .ent[data-type="target"] { filter:drop-shadow(0 0 12px rgba(255,215,0,1)) drop-shadow(0 6px 8px rgba(0,0,0,.45)); animation:glowPulse 2.1s ease-in-out infinite, cccDance 1.5s ease-in-out infinite; }
+  @keyframes cccDance { 0%,100%{transform:translateY(0) rotate(-5deg) scale(1)} 25%{transform:translateY(-14px) rotate(5deg) scale(1.12)} 50%{transform:translateY(0) rotate(-4deg) scale(1)} 75%{transform:translateY(-8px) rotate(4deg) scale(1.06)} }
+  .firefly { position:absolute; width:9px; height:9px; border-radius:50%; background:radial-gradient(circle,rgba(255,255,190,.95),rgba(255,255,140,0) 72%); animation:ffly 8s ease-in-out infinite; }
+  @keyframes ffly { 0%,100%{transform:translate(0,0)} 25%{transform:translate(22px,-26px)} 50%{transform:translate(-16px,-44px)} 75%{transform:translate(12px,-16px)} }
+  .cloud2 { position:absolute; font-size:36px; opacity:.4; animation:drift 30s linear infinite; }
   @keyframes glowPulse { 0%,100%{filter:drop-shadow(0 0 6px rgba(255,215,0,.6))} 50%{filter:drop-shadow(0 0 16px rgba(255,215,0,1))} }
   .star { position:absolute; z-index:22; pointer-events:none; font-size:15px; animation:starfly .7s ease-out forwards; }
   @keyframes starfly { from{transform:translate(0,0) scale(1); opacity:1} to{transform:translate(var(--dx),var(--dy)) scale(.25); opacity:0} }
@@ -181,7 +185,7 @@ function tone(f,dur,type,vol,slide){ if(muted)return; type=type||'sine'; vol=(vo
   g.gain.setValueAtTime(vol,a.currentTime); g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+dur);
   o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+dur); }
 const sfx={
-  pop(){ tone(600,.08,'triangle',.2,300); tone(900,.06,'sine',.12); },
+  pop(){ tone(600,.09,'triangle',.32,300); tone(900,.07,'sine',.2); },
   miss(){ tone(160,.15,'sawtooth',.15,-60); },
   buzz(){ tone(110,.3,'square',.16,-40); },
   streak(n){ tone(500+n*40,.09,'sine',.12); },
@@ -192,6 +196,32 @@ const sfx={
   fanfare(){ [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>tone(f,.35,'triangle',.2),i*160)); },
   whoosh(){ tone(300,.25,'sine',.1,-200); }
 };
+
+// ---------- background music (WebAudio loop, no files) ----------
+const MUS={on:false,timer:null,step:0,gain:null};
+const MEL=[523,0,659,784, 659,0,587,698, 523,0,659,784, 1047,988,784,659];
+const BAS=[131,0,0,0, 165,0,0,0, 196,0,0,0, 175,0,0,0];
+function musicStart(){
+  if(muted||MUS.on)return;
+  try{
+    const a=ac();
+    if(!MUS.gain){ MUS.gain=a.createGain(); MUS.gain.gain.value=.07; MUS.gain.connect(a.destination); }
+    MUS.on=true; MUS.step=0;
+    MUS.timer=setInterval(()=>{
+      if(muted||!MUS.on)return;
+      let a2; try{ a2=ac(); }catch(e){ return; }
+      const t=a2.currentTime, st=MUS.step%16;
+      const mk=(f,ty,vol,dur)=>{ if(!f)return; const o=a2.createOscillator(),g=a2.createGain(); o.type=ty; o.frequency.value=f;
+        g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+        o.connect(g).connect(MUS.gain); o.start(t); o.stop(t+dur+.02); };
+      mk(MEL[st],'square',.5,.17);
+      mk(BAS[st],'triangle',.85,.24);
+      if(st%4===2) mk(1800,'sine',.18,.05);
+      MUS.step++;
+    },235);
+  }catch(e){}
+}
+function musicStop(){ MUS.on=false; if(MUS.timer){ clearInterval(MUS.timer); MUS.timer=null; } }
 
 // ---------- scenes: target + decoys + hiding props ----------
 const SCENES=[
@@ -215,14 +245,17 @@ function decorate(scene){
   const box=$('bgfx'); box.innerHTML=''; state.props=[];
   const old=document.getElementById('deco'); if(old) old.remove();
   addDeco(scene);
-  for(let i=0;i<7;i++){
+  for(let i=0;i<12;i++){
     const d=document.createElement('div');
     if(scene.fx==='bubble'){ d.className='bubble'; const s=8+Math.random()*26; d.style.width=s+'px'; d.style.height=s+'px'; d.style.left=Math.random()*100+'%'; d.style.top=Math.random()*100+'%'; d.style.animationDelay=(-Math.random()*9)+'s'; }
     else { d.className=scene.fx; d.textContent=scene.fxGlyph||'✨'; d.style.left=Math.random()*100+'%'; d.style.top=Math.random()*100+'%'; d.style.animationDelay=(-Math.random()*11)+'s'; }
     box.appendChild(d);
   }
+  for(let i=0;i<6;i++){ const c=document.createElement('div'); c.className='coin'; c.textContent='🪙';
+    c.style.left=Math.random()*96+'vw'; c.style.animationDuration=(6+Math.random()*7)+'s'; c.style.animationDelay=(-Math.random()*10)+'s';
+    c.style.fontSize=(18+Math.random()*14)+'px'; box.appendChild(c); }
   // hiding props: 8-10 scene objects the critters duck behind
-  const n=8+Math.floor(Math.random()*3);
+  const n=12+Math.floor(Math.random()*3);
   for(let i=0;i<n;i++){
     const p=document.createElement('div'); p.className='prop';
     p.textContent=scene.props[Math.floor(Math.random()*scene.props.length)];
@@ -258,7 +291,11 @@ function addDeco(scene){
     put('lampglow','',{});
     put('checkfloor','',{});
   }
-  for(let i=0;i<5;i++) put('spark','✨',{left:Math.random()*94+'vw',top:(20+Math.random()*60)+'vh',animationDelay:(-Math.random()*2.4)+'s'});
+  for(let i=0;i<10;i++) put('spark','✨',{left:Math.random()*94+'vw',top:(20+Math.random()*60)+'vh',animationDelay:(-Math.random()*2.4)+'s'});
+  for(let i=0;i<8;i++) put('firefly','',{left:Math.random()*95+'vw',top:(25+Math.random()*60)+'vh',animationDelay:(-Math.random()*8)+'s'});
+  if(scene.cls==='scene-jungle'||scene.cls==='scene-garden'){
+    for(let i=0;i<4;i++) put('cloud2','☁️',{top:(4+Math.random()*30)+'vh',animationDelay:(-Math.random()*30)+'s',animationDuration:(26+Math.random()*18)+'s'});
+  }
   $('stage').appendChild(d);
 }
 
@@ -289,12 +326,13 @@ function spawn(scene){
   state.entities=[];
   const mk=(glyph,type,idx)=>{
     const el=document.createElement('div'); el.className='ent wiggle'; el.textContent=glyph;
+    if(type==='target') el.style.fontSize='62px';
     // start tucked behind a prop so the hunt begins hidden
     const startP=state.props[Math.floor(Math.random()*state.props.length)];
     el.style.left=startP.x+'vw'; el.style.top=startP.y+'vh';
     el.dataset.type=type; el.dataset.idx=idx;
     $('stage').appendChild(el);
-    const sp=type==='target'?(1.1+Math.random()*1.4):(0.6+Math.random()*1.1);
+    const sp=type==='target'?(1.6+Math.random()*1.8):(0.6+Math.random()*1.1);
     const ent={el,type,idx,vx:(Math.random()<.5?-1:1)*sp,vy:(Math.random()<.5?-1:1)*sp*0.7,
                hiding:false, hideIn:2500+Math.random()*5500, hideFor:0, camo:type==='target'?.85:.95};
     el.style.opacity=ent.camo;
@@ -512,7 +550,7 @@ function startGame(){
   requestAnimationFrame(step);
   setInterval(()=>{ if(state.running) nextScene(); },45000);
 }
-$('startBtn').addEventListener('click',()=>{ ac(); $('startScreen').classList.add('hiddenScreen'); startGame(); });
+$('startBtn').addEventListener('click',()=>{ ac(); musicStart(); $('startScreen').classList.add('hiddenScreen'); startGame(); });
 $('bonusBtn').addEventListener('click',()=>{ ac(); refreshShop(); $('bonusOverlay').classList.remove('hiddenScreen'); });
 $('bonusClose').addEventListener('click',()=>{ $('bonusOverlay').classList.add('hiddenScreen'); });
 function refreshShop(){
@@ -533,7 +571,7 @@ $('buySuper').addEventListener('click',()=>{
   refreshShop(); refreshHud();
 });
 setInterval(()=>{ if(!$('hud').classList.contains('hiddenScreen')) $('powerPill').textContent=powerLabel(); },1000);
-$('muteBtn').addEventListener('click',()=>{ muted=!muted; $('muteBtn').textContent=muted?'🔇':'🔊'; });
+$('muteBtn').addEventListener('click',()=>{ muted=!muted; $('muteBtn').textContent=muted?'🔇':'🔊'; if(muted)musicStop(); else if(state.running)musicStart(); });
 // extra relocate: sometimes the target slips to a new hiding spot
 setInterval(()=>{ if(state.running&&Math.random()<.4) relocateTarget(); },10000);
 </script>
