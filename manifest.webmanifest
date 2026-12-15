@@ -1,0 +1,28 @@
+{
+  "name": "Click Click Cash",
+  "short_name": "Click Cash",
+  "description": "Click. Win. Every counted click is a ticket in the prize draws. Are you gonna be the next click?",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b3d0b",
+  "theme_color": "#0b3d0b",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

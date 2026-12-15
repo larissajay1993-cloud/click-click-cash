@@ -3,7 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Click Click Cash (prototype v3)</title>
+<title>Click Click Cash</title>
+<meta name="theme-color" content="#0b3d0b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Click Cash">
+<meta name="description" content="Click. Win. Every counted click is a ticket in the prize draws. Are you gonna be the next click?">
+
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { font-family:'Trebuchet MS',Verdana,sans-serif; overflow:hidden; height:100vh; user-select:none; }
@@ -487,5 +496,6 @@ $('muteBtn').addEventListener('click',()=>{ muted=!muted; $('muteBtn').textConte
 // extra relocate: sometimes the target slips to a new hiding spot
 setInterval(()=>{ if(state.running&&Math.random()<.4) relocateTarget(); },10000);
 </script>
+<script>if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js');}catch(e){}}</script>
 </body>
 </html>
