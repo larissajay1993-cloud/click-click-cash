@@ -52,6 +52,39 @@
   .sceneTitle { position:fixed; bottom:14px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,.55); color:#fff; padding:8px 18px; border-radius:999px; font-size:14px; z-index:30; }
   #confetti { position:fixed; inset:0; pointer-events:none; z-index:70; }
   #adOverlay .adbox { background:#fff; color:#111; border-radius:14px; padding:24px 30px; max-width:360px; box-shadow:0 0 40px rgba(255,210,0,.6); }
+
+  /* ---- v3 pretty pass ---- */
+  #deco { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+  .sun { position:absolute; width:46vw; height:46vw; border-radius:50%; background:radial-gradient(circle,rgba(255,240,150,.5),rgba(255,240,150,0) 65%); top:-14vw; right:-10vw; animation:sunPulse 6s ease-in-out infinite; }
+  @keyframes sunPulse { 50%{opacity:.65; transform:scale(1.05)} }
+  .hill { position:absolute; border-radius:50% 50% 0 0; bottom:-6vh; }
+  .vine { position:absolute; top:-8px; width:10px; border-radius:6px; background:linear-gradient(180deg,#1d5e1d,#3fae3f); transform-origin:top center; animation:sway 5s ease-in-out infinite; }
+  @keyframes sway { 0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(6deg)} }
+  .beam { position:absolute; width:90px; height:130vh; top:-15vh; background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 75%); transform:rotate(18deg); animation:beam 7s ease-in-out infinite; }
+  @keyframes beam { 0%,100%{opacity:.5} 50%{opacity:.15} }
+  .weed { position:absolute; bottom:-6px; width:16px; border-radius:8px 8px 0 0; background:linear-gradient(180deg,#37d67a,#0b6e46); transform-origin:bottom center; animation:sway 4.2s ease-in-out infinite; }
+  .sand { position:absolute; bottom:0; left:0; right:0; height:11vh; background:linear-gradient(180deg,rgba(255,231,157,.0),rgba(255,231,157,.55)); }
+  .grass { position:absolute; bottom:0; left:0; right:0; height:12vh; background:repeating-linear-gradient(75deg,rgba(46,160,67,.55) 0 26px,rgba(30,120,50,.55) 26px 52px); }
+  .petalglow { position:absolute; border-radius:50%; background:radial-gradient(circle,rgba(255,160,220,.4),rgba(255,160,220,0) 70%); }
+  .bigflower { position:absolute; opacity:.35; filter:blur(1px); }
+  .checkfloor { position:absolute; bottom:0; left:0; right:0; height:16vh; background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 44px,rgba(160,90,30,.45) 44px 88px),repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 44px,transparent 44px 88px); }
+  .lampglow { position:absolute; width:60vw; height:40vh; left:20vw; top:-6vh; border-radius:50%; background:radial-gradient(circle,rgba(255,214,120,.45),rgba(255,214,120,0) 70%); }
+  .spark { position:absolute; font-size:18px; animation:twinkle 2.4s ease-in-out infinite; opacity:.7; }
+  @keyframes twinkle { 0%,100%{opacity:.15; transform:scale(.7)} 50%{opacity:.9; transform:scale(1.15)} }
+  .ent[data-type="target"] { filter:drop-shadow(0 0 10px rgba(255,215,0,.95)) drop-shadow(0 6px 8px rgba(0,0,0,.45)); animation:glowPulse 2.1s ease-in-out infinite; }
+  @keyframes glowPulse { 0%,100%{filter:drop-shadow(0 0 6px rgba(255,215,0,.6))} 50%{filter:drop-shadow(0 0 16px rgba(255,215,0,1))} }
+  .star { position:absolute; z-index:22; pointer-events:none; font-size:15px; animation:starfly .7s ease-out forwards; }
+  @keyframes starfly { from{transform:translate(0,0) scale(1); opacity:1} to{transform:translate(var(--dx),var(--dy)) scale(.25); opacity:0} }
+  .logo { background:linear-gradient(100deg,#ffd200 0%,#fff7ae 22%,#ffd200 45%,#fff7ae 70%,#ffb300 100%); background-size:220% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; filter:drop-shadow(0 0 16px rgba(255,170,0,.6)) drop-shadow(3px 4px 0 rgba(122,74,0,.85)); animation:shimmer 3.2s linear infinite; }
+  @keyframes shimmer { to{background-position:220% 0} }
+  .bigbtn { animation:btnPulse 2.4s ease-in-out infinite; }
+  @keyframes btnPulse { 0%,100%{box-shadow:0 8px 0 #a35c00,0 12px 30px rgba(255,180,0,.35)} 50%{box-shadow:0 8px 0 #a35c00,0 12px 42px rgba(255,200,0,.7); transform:scale(1.03)} }
+  .bigbtn:active { animation:none; transform:translateY(4px); }
+  .pill { background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(0,0,0,.5)); backdrop-filter:blur(6px); box-shadow:0 4px 14px rgba(0,0,0,.35), inset 0 0 14px rgba(255,229,92,.14); }
+  .sceneTitle { background:linear-gradient(90deg,rgba(0,0,0,.15),rgba(0,0,0,.65),rgba(0,0,0,.15)); backdrop-filter:blur(6px); border:1px solid rgba(255,229,92,.35); }
+  #coinRain { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+  .coin { position:absolute; font-size:26px; opacity:.55; animation:coinFall linear infinite; }
+  @keyframes coinFall { from{transform:translateY(-70px) rotate(0)} to{transform:translateY(112vh) rotate(360deg)} }
 </style>
 </head>
 <body>
@@ -72,6 +105,7 @@
 <canvas id="confetti"></canvas>
 
 <div class="overlay" id="startScreen">
+  <div id="coinRain"></div>
   <h1 class="logo">CLICK CLICK CASH</h1>
   <div class="tag">Are you gonna be the next click?</div>
   <button class="bigbtn" id="startBtn">Start clicking</button>
@@ -144,6 +178,8 @@ const WIN_CHANCE=1/250;               // demo odds, blind counter
 // ---------- background decoration + props ----------
 function decorate(scene){
   const box=$('bgfx'); box.innerHTML=''; state.props=[];
+  const old=document.getElementById('deco'); if(old) old.remove();
+  addDeco(scene);
   for(let i=0;i<7;i++){
     const d=document.createElement('div');
     if(scene.fx==='bubble'){ d.className='bubble'; const s=8+Math.random()*26; d.style.width=s+'px'; d.style.height=s+'px'; d.style.left=Math.random()*100+'%'; d.style.top=Math.random()*100+'%'; d.style.animationDelay=(-Math.random()*9)+'s'; }
@@ -162,6 +198,55 @@ function decorate(scene){
     state.props.push({x:x+2.2, y:y+2.2, el:p});
   }
 }
+
+
+// ---------- v3 scenery layer ----------
+function addDeco(scene){
+  const d=document.createElement('div'); d.id='deco';
+  const put=(cls,html,style)=>{ const e=document.createElement('div'); e.className=cls; if(html)e.textContent=html; Object.assign(e.style,style); d.appendChild(e); };
+  if(scene.cls==='scene-jungle'){
+    put('sun','',{}); 
+    put('hill','',{left:'-12vw',width:'70vw',height:'26vh',background:'rgba(10,60,18,.75)'});
+    put('hill','',{right:'-18vw',width:'80vw',height:'20vh',background:'rgba(14,80,26,.65)'});
+    for(let i=0;i<4;i++) put('vine','',{left:(8+i*26)+'vw',height:(12+Math.random()*18)+'vh',animationDelay:(-Math.random()*5)+'s'});
+  } else if(scene.cls==='scene-ocean'){
+    for(let i=0;i<3;i++) put('beam','',{left:(10+i*30)+'vw',animationDelay:(-i*2.3)+'s'});
+    for(let i=0;i<5;i++) put('weed','',{left:(6+i*19)+'vw',height:(9+Math.random()*10)+'vh',animationDelay:(-Math.random()*4)+'s'});
+    put('sand','',{});
+  } else if(scene.cls==='scene-garden'){
+    put('petalglow','',{left:'-8vw',top:'6vh',width:'50vw',height:'50vw'});
+    put('petalglow','',{right:'-10vw',bottom:'4vh',width:'55vw',height:'55vw'});
+    put('grass','',{});
+    put('bigflower','🌼',{left:'6vw',bottom:'4vh',fontSize:'54px'});
+    put('bigflower','🌺',{right:'9vw',bottom:'6vh',fontSize:'46px'});
+  } else {
+    put('lampglow','',{});
+    put('checkfloor','',{});
+  }
+  for(let i=0;i<5;i++) put('spark','✨',{left:Math.random()*94+'vw',top:(20+Math.random()*60)+'vh',animationDelay:(-Math.random()*2.4)+'s'});
+  $('stage').appendChild(d);
+}
+
+// ---------- star burst on hits ----------
+const CCOLORS=['#7CFC00','#ffd200','#4fc3f7','#ff5f8f','#c084fc'];
+function burst(x,y,glyphs){
+  for(let i=0;i<7;i++){
+    const s=document.createElement('div'); s.className='star';
+    s.textContent=(glyphs&&glyphs[i%glyphs.length])||'✨';
+    const a=Math.random()*6.28, r=40+Math.random()*55;
+    s.style.setProperty('--dx',Math.cos(a)*r+'px'); s.style.setProperty('--dy',Math.sin(a)*r+'px');
+    s.style.left=x+'px'; s.style.top=y+'px';
+    document.body.appendChild(s); setTimeout(()=>s.remove(),720);
+  }
+}
+
+// ---------- start-screen coin rain ----------
+(function(){ const box=document.getElementById('coinRain'); if(!box)return;
+  const glyphs=['🪙','🪙','💰','💸'];
+  for(let i=0;i<14;i++){ const c=document.createElement('div'); c.className='coin'; c.textContent=glyphs[i%glyphs.length];
+    c.style.left=Math.random()*96+'vw'; c.style.animationDuration=(5+Math.random()*7)+'s'; c.style.animationDelay=(-Math.random()*10)+'s';
+    c.style.fontSize=(20+Math.random()*18)+'px'; box.appendChild(c); }
+})();
 
 // ---------- entities: move AND hide among the props ----------
 function spawn(scene){
@@ -252,7 +337,7 @@ function hit(e,ev){
   if(!state.running)return;
   const x=ev.clientX,y=ev.clientY;
   if(e.type==='target'){
-    sfx.pop(); ripple(x,y,'#ffd200'); floatTxt(x,y,'+1','#7CFC00');
+    sfx.pop(); ripple(x,y,'#ffd200'); burst(x,y,['✨','⭐','💫','🌟']); floatTxt(x,y,'+1',CCOLORS[state.clicks%CCOLORS.length]);
     state.clicks++; state.streak++; state.best=Math.max(state.best,state.streak);
     if(state.streak%5===0) sfx.streak(state.streak);
     if(state.clicks%25===0){ flashScreen(); confettiBurst(60); floatTxt(innerWidth/2,innerHeight/2,'MOMENTUM!','#ffd200'); }
@@ -262,7 +347,7 @@ function hit(e,ev){
     if(state.clicks%100===0){ adBreak(); }
     if(state.clicks-state.lastRush>=45 && !state.rush){ startRush(); }
   } else {
-    sfx.buzz(); ripple(x,y,'#ff4040'); floatTxt(x,y,'DECOY! ✕','#ff6b6b'); shakeScreen();
+    sfx.buzz(); ripple(x,y,'#ff4040'); burst(x,y,['💢','✕','💥']); floatTxt(x,y,'DECOY! ✕','#ff6b6b'); shakeScreen();
     state.strikes++; state.streak=0;
     const scn=SCENES[state.sceneIdx];
     floatTxt(innerWidth/2,120,scn.decoyNames[e.idx].toUpperCase()+' IS NOT IT!','#ff8a8a');
