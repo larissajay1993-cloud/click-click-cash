@@ -112,6 +112,8 @@
   <span class="pill" id="clicksPill">Clicks: 0</span>
   <span class="pill" id="streakPill">Streak: 0</span>
   <span class="pill" id="bestPill">Best streak: 0</span>
+  <span class="pill" id="dailyPill">Daily: 0/300</span>
+  <span class="pill" id="badgePill"></span>
   <span class="pill" id="livesPill">Decoy hits: 0/3</span>
   <span class="pill" id="powerPill">Power ×1</span>
   <button id="bonusBtn" title="Bonus boxes">📦 Bonus Box</button>
@@ -128,7 +130,7 @@
   <h1 class="logo">CLICK CLICK CASH</h1>
   <div class="tag">Are you gonna be the next click?</div>
   <button class="bigbtn" id="startBtn">Start clicking</button>
-  <div class="note">Prototype demo, one player, simulated counter. The real target HIDES in the scene: it ducks behind bushes, coral, flowers and jars and goes see-through until it peeks back out, and the decoys hide the same way. Click a decoy and you lose your streak, three decoy hits and the target relocates. The live version runs one shared global counter for everyone, real ads play in a slim top bar so you can keep clicking while they run, the ad money funds the prizes, and winners prove themselves with a timed question, a live 10-second clip and identity verification. Clicks stay blind: you never see your number. Bonus Boxes: a $1 Bonus Box makes every click count double for 1 hour, and a $10 Super Box makes every click count 100 times for 10 minutes. They stack, and the extra counted clicks pull the shared counter and the ad money up faster, bringing the prize draws sooner. This prototype sells them with demo money, nothing real is charged.</div>
+  <div class="note">Prototype demo, one player, simulated counter. The real target HIDES in the scene: it ducks behind bushes, coral, flowers and jars and goes see-through until it peeks back out, and the decoys hide the same way. Click a decoy and you lose your streak, three decoy hits and the target relocates. The live version runs one shared global counter for everyone, real ads play in a slim top bar so you can keep clicking while they run, the ad money funds the prizes, and winners prove themselves with a timed question, a live 10-second clip and identity verification. Clicks stay blind: you never see your number. Bonus Boxes: a $1 Bonus Box makes every click count double for 1 hour, and a $10 Super Box makes every click count 100 times for 10 minutes. They stack, and the extra counted clicks pull the shared counter and the ad money up faster, bringing the prize draws sooner. This prototype sells them with demo money, nothing real is charged. Daily challenge: land 300 clicks in one day and it pays +100 bonus clicks, once a day. One streak shield a day forgives a decoy hit. Show up regularly and the status board earns you badges, for consistency, never for buying more odds.</div>
   <div style="margin-top:14px;"><a href="privacy-policy.html" style="color:#cfd8ff;font-size:12px;text-decoration:underline;" onclick="event.stopPropagation();">Privacy policy</a></div>
 </div>
 
@@ -371,7 +373,7 @@ function hit(e,ev){
   const x=ev.clientX,y=ev.clientY;
   if(e.type==='target'){
     sfx.pop(); ripple(x,y,'#ffd200'); burst(x,y,['✨','⭐','💫','🌟']); floatTxt(x,y,'+'+clickPower(),CCOLORS[state.taps%CCOLORS.length]);
-    const pw=clickPower(); state.taps++; state.clicks+=pw; state.streak++; state.best=Math.max(state.best,state.streak);
+    const pw=clickPower(); state.taps++; state.clicks+=pw; dailyClick(pw); state.streak++; state.best=Math.max(state.best,state.streak);
     if(state.streak%5===0) sfx.streak(state.streak);
     if(state.taps%25===0){ flashScreen(); confettiBurst(60); floatTxt(innerWidth/2,innerHeight/2,'MOMENTUM!','#ffd200'); }
     refreshHud();
@@ -382,7 +384,9 @@ function hit(e,ev){
     if(state.taps-state.lastRush>=45 && !state.rush){ startRush(); }
   } else {
     sfx.buzz(); ripple(x,y,'#ff4040'); burst(x,y,['💢','✕','💥']); floatTxt(x,y,'DECOY! ✕','#ff6b6b'); shakeScreen();
-    state.strikes++; state.streak=0;
+    state.strikes++;
+    if(shieldLeftToday()){ useShield(); floatTxt(x,y-34,'STREAK SHIELD used, streak saved!','#3ddc84'); }
+    else state.streak=0;
     const scn=SCENES[state.sceneIdx];
     floatTxt(innerWidth/2,120,scn.decoyNames[e.idx].toUpperCase()+' IS NOT IT!','#ff8a8a');
     refreshHud();
@@ -433,6 +437,40 @@ function showWin(){
 }
 $('againBtn').addEventListener('click',()=>{ $('winOverlay').classList.add('hiddenScreen'); state.clicks=0; state.streak=0; refreshHud(); startGame(); });
 
+// ---------- v7: daily challenge, streak shield, badges ----------
+const GOAL=300;
+function dkey(){ return new Date().toISOString().slice(0,10); }
+function ls(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+function wls(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function shieldLeftToday(){ return ls('ccc_shield_'+dkey())==null; }
+function useShield(){ wls('ccc_shield_'+dkey(),1); }
+function playDay(){
+  let days=ls('ccc_days')||[];
+  if(!days.includes(dkey())){ days.push(dkey()); wls('ccc_days',days.slice(-60)); }
+}
+function streakRun(){
+  const days=new Set(ls('ccc_days')||[]); let n=0; const d=new Date();
+  for(;;){ const k=d.toISOString().slice(0,10); if(!days.has(k))break; n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function dailyClick(pw){
+  let d=ls('ccc_daily_'+dkey())||{n:0,done:false};
+  if(d.done)return;
+  d.n+=pw;
+  if(d.n>=GOAL){
+    d.done=true; wls('ccc_daily_'+dkey(),d);
+    state.clicks+=100; sfx.fanfare(); confettiBurst(120); flashScreen();
+    floatTxt(innerWidth/2,innerHeight/2,'DAILY DONE! +100 bonus clicks','#3ddc84');
+  } else { wls('ccc_daily_'+dkey(),d); }
+}
+function badgesTxt(){
+  const parts=[]; const run=streakRun(); const d=ls('ccc_daily_'+dkey())||{n:0,done:false};
+  if(run>=2) parts.push('🔥 Regular '+run+' days');
+  if(d.done) parts.push('⭐ Daily done');
+  if(!shieldLeftToday()) parts.push('🛡 Shield used');
+  return parts.join('  ');
+}
+
 // ---------- hud ----------
 function clickPower(){ const now=Date.now(); let p=1; if(state.b2>now) p*=2; if(state.b10>now) p*=100; return p; }
 function powerLabel(){
@@ -448,6 +486,8 @@ function refreshHud(){
   $('livesPill').textContent='Decoy hits: '+state.strikes+'/3';
   $('livesPill').classList.toggle('warn',state.strikes>=2);
   $('powerPill').textContent=powerLabel();
+  $('dailyPill').textContent='Daily: '+Math.min(daily.n,GOAL)+'/'+GOAL+(daily.done?' ✅':'');
+  $('badgePill').textContent=badgesTxt();
 }
 
 // ---------- scenes cycle ----------
@@ -463,7 +503,7 @@ function nextScene(){
 
 // ---------- start ----------
 function startGame(){
-  state.running=true; state.strikes=0;
+  state.running=true; state.strikes=0; playDay();
   $('hud').classList.remove('hiddenScreen'); $('sceneTitle').classList.remove('hiddenScreen');
   const s=SCENES[state.sceneIdx];
   document.querySelectorAll('.prop').forEach(p=>p.remove());
