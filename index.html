@@ -524,7 +524,7 @@ function refreshHud(){
   $('livesPill').textContent='Decoy hits: '+state.strikes+'/3';
   $('livesPill').classList.toggle('warn',state.strikes>=2);
   $('powerPill').textContent=powerLabel();
-  $('dailyPill').textContent='Daily: '+Math.min(daily.n,GOAL)+'/'+GOAL+(daily.done?' ✅':'');
+  const daily=ls('ccc_daily_'+dkey())||{n:0,done:false}; $('dailyPill').textContent='Daily: '+Math.min(daily.n,GOAL)+'/'+GOAL+(daily.done?' ✅':'');
   $('badgePill').textContent=badgesTxt();
 }
 
