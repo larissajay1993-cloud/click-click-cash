@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Click Click Cash (prototype v2)</title>
+<title>Click Click Cash (prototype v3)</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   body { font-family:'Trebuchet MS',Verdana,sans-serif; overflow:hidden; height:100vh; user-select:none; }
@@ -85,6 +85,13 @@
   #coinRain { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
   .coin { position:absolute; font-size:26px; opacity:.55; animation:coinFall linear infinite; }
   @keyframes coinFall { from{transform:translateY(-70px) rotate(0)} to{transform:translateY(112vh) rotate(360deg)} }
+  .shopbox { background:#fff; color:#222; border-radius:18px; padding:26px 30px; max-width:540px; text-align:center; box-shadow:0 18px 60px rgba(0,0,0,.35); border:3px solid #ffd200; }
+  #hud button { background:rgba(0,0,0,.45); color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:999px; padding:8px 14px; font-size:14px; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  #hud { transition:top .35s; }
+  body.adOn #hud { top:52px; }
+  #adBar { position:fixed; top:0; left:0; right:0; z-index:60; background:linear-gradient(90deg,#ff8a00,#ffd200,#ff8a00); color:#222; font-weight:800; text-align:center; padding:10px 14px; transform:translateY(-110%); transition:transform .35s; box-shadow:0 4px 18px rgba(0,0,0,.4); }
+  #adBar.show { transform:translateY(0); }
 </style>
 </head>
 <body>
@@ -97,8 +104,11 @@
   <span class="pill" id="streakPill">Streak: 0</span>
   <span class="pill" id="bestPill">Best streak: 0</span>
   <span class="pill" id="livesPill">Decoy hits: 0/3</span>
+  <span class="pill" id="powerPill">Power ×1</span>
+  <button id="bonusBtn" title="Bonus boxes">📦 Bonus Box</button>
   <button id="muteBtn" title="Sound on/off">🔊</button>
 </div>
+<div id="adBar">📺 Ad playing — real ads fund the prize pool · <span id="adCountdown">5</span>s — keep clicking!</div>
 <div id="rushBanner">⚡ GOLDEN RUSH! Streak counts double ⚡</div>
 <div class="sceneTitle hiddenScreen" id="sceneTitle"></div>
 <div class="flash" id="flash"></div>
@@ -109,7 +119,7 @@
   <h1 class="logo">CLICK CLICK CASH</h1>
   <div class="tag">Are you gonna be the next click?</div>
   <button class="bigbtn" id="startBtn">Start clicking</button>
-  <div class="note">Prototype demo, one player, simulated counter. The real target HIDES in the scene: it ducks behind bushes, coral, flowers and jars and goes see-through until it peeks back out, and the decoys hide the same way. Click a decoy and you lose your streak, three decoy hits and the target relocates. The live version runs one shared global counter for everyone, real ads fund real prizes, and winners prove themselves with a timed question, a live 10-second clip and identity verification. Clicks stay blind: you never see your number.</div>
+  <div class="note">Prototype demo, one player, simulated counter. The real target HIDES in the scene: it ducks behind bushes, coral, flowers and jars and goes see-through until it peeks back out, and the decoys hide the same way. Click a decoy and you lose your streak, three decoy hits and the target relocates. The live version runs one shared global counter for everyone, real ads play in a slim top bar so you can keep clicking while they run, the ad money funds the prizes, and winners prove themselves with a timed question, a live 10-second clip and identity verification. Clicks stay blind: you never see your number. Bonus Boxes: a $1 Bonus Box makes every click count double for 1 hour, and a $10 Super Box makes every click count 100 times for 10 minutes. They stack, and the extra counted clicks pull the shared counter and the ad money up faster, bringing the prize draws sooner. This prototype sells them with demo money, nothing real is charged.</div>
 </div>
 
 <div class="overlay hiddenScreen" id="adOverlay">
@@ -117,6 +127,19 @@
     <h2 style="margin-bottom:10px;">Ad break</h2>
     <p style="font-size:14px;color:#444;">In the live app a real rewarded ad plays here. Ad money is what funds the prize pool.</p>
     <div id="adCountdown" style="font-size:28px;font-weight:900;margin-top:14px;color:#c46a10;">5</div>
+  </div>
+</div>
+
+<div class="overlay hiddenScreen" id="bonusOverlay">
+  <div class="shopbox">
+    <h2 style="margin-bottom:6px;">📦 Bonus Boxes</h2>
+    <p style="font-size:14px;color:#444;"><b>Bonus Box — $1:</b> every click counts double (×2) for 1 hour.<br><b>Super Box — $10:</b> every click counts 100 times (×100) for 10 minutes.</p>
+    <p style="font-size:14px;color:#444;margin-top:6px;">Buy both and they stack. Extra counted clicks pull the shared counter and the ad money up faster, which brings the prize draws sooner. Odds per click never change: you just get more clicks.</p>
+    <p style="font-size:14px;color:#444;margin-top:6px;">Demo money only: this prototype charges nothing real.</p>
+    <div id="walletLine" style="font-weight:900;margin:10px 0;">Demo wallet: $100 · Power ×1</div>
+    <button class="bigbtn" id="buyBonus" style="padding:12px 22px;">Bonus Box · $1</button>
+    <button class="bigbtn" id="buySuper" style="padding:12px 22px;">Super Box · $10</button>
+    <button class="bigbtn" id="bonusClose" style="padding:12px 22px;background:#555;">Back to clicking</button>
   </div>
 </div>
 
@@ -172,7 +195,7 @@ const SCENES=[
 
 // ---------- state ----------
 const $=id=>document.getElementById(id);
-let state={ running:false, clicks:0, streak:0, best:0, strikes:0, sceneIdx:0, rush:false, entities:[], props:[], raf:null, lastRush:0 };
+let state={ running:false, clicks:0, streak:0, best:0, strikes:0, sceneIdx:0, rush:false, entities:[], props:[], raf:null, lastRush:0, taps:0, b2:0, b10:0, wallet:100 };
 const WIN_CHANCE=1/250;               // demo odds, blind counter
 
 // ---------- background decoration + props ----------
@@ -337,15 +360,16 @@ function hit(e,ev){
   if(!state.running)return;
   const x=ev.clientX,y=ev.clientY;
   if(e.type==='target'){
-    sfx.pop(); ripple(x,y,'#ffd200'); burst(x,y,['✨','⭐','💫','🌟']); floatTxt(x,y,'+1',CCOLORS[state.clicks%CCOLORS.length]);
-    state.clicks++; state.streak++; state.best=Math.max(state.best,state.streak);
+    sfx.pop(); ripple(x,y,'#ffd200'); burst(x,y,['✨','⭐','💫','🌟']); floatTxt(x,y,'+'+clickPower(),CCOLORS[state.taps%CCOLORS.length]);
+    const pw=clickPower(); state.taps++; state.clicks+=pw; state.streak++; state.best=Math.max(state.best,state.streak);
     if(state.streak%5===0) sfx.streak(state.streak);
-    if(state.clicks%25===0){ flashScreen(); confettiBurst(60); floatTxt(innerWidth/2,innerHeight/2,'MOMENTUM!','#ffd200'); }
+    if(state.taps%25===0){ flashScreen(); confettiBurst(60); floatTxt(innerWidth/2,innerHeight/2,'MOMENTUM!','#ffd200'); }
     refreshHud();
-    if(Math.random()<WIN_CHANCE){ winFlow(); return; }
+    let won=false; for(let i=0;i<pw;i++){ if(Math.random()<WIN_CHANCE){ won=true; break; } }
+    if(won){ winFlow(); return; }
     state.entities.filter(z=>z.type==='decoy').forEach(d=>{ if(Math.random()<.5) d.hideIn=Math.min(d.hideIn,600); });
-    if(state.clicks%100===0){ adBreak(); }
-    if(state.clicks-state.lastRush>=45 && !state.rush){ startRush(); }
+    if(state.taps%100===0){ adBreak(); }
+    if(state.taps-state.lastRush>=45 && !state.rush){ startRush(); }
   } else {
     sfx.buzz(); ripple(x,y,'#ff4040'); burst(x,y,['💢','✕','💥']); floatTxt(x,y,'DECOY! ✕','#ff6b6b'); shakeScreen();
     state.strikes++; state.streak=0;
@@ -358,16 +382,16 @@ function hit(e,ev){
 
 // ---------- golden rush ----------
 function startRush(){
-  state.rush=true; state.lastRush=state.clicks; $('rushBanner').classList.add('show'); sfx.rush();
+  state.rush=true; state.lastRush=state.taps; $('rushBanner').classList.add('show'); sfx.rush();
   state.entities.forEach(e=>{ if(e.hiding){ e.hideFor=Math.min(e.hideFor,400); } }); // everyone peeks out for the rush
   setTimeout(()=>{ state.rush=false; $('rushBanner').classList.remove('show'); refreshHud(); },6000);
 }
 
 // ---------- ad break ----------
 function adBreak(){
-  state.running=false; $('adOverlay').classList.remove('hiddenScreen'); sfx.whoosh();
+  const bar=$('adBar'); bar.classList.add('show'); document.body.classList.add('adOn'); sfx.whoosh();
   let n=5; $('adCountdown').textContent=n;
-  const t=setInterval(()=>{ n--; $('adCountdown').textContent=n; if(n<=0){ clearInterval(t); $('adOverlay').classList.add('hiddenScreen'); state.running=true; requestAnimationFrame(step); } },1000);
+  const t=setInterval(()=>{ n--; $('adCountdown').textContent=n; if(n<=0){ clearInterval(t); bar.classList.remove('show'); document.body.classList.remove('adOn'); } },1000);
 }
 
 // ---------- win flow ----------
@@ -400,12 +424,20 @@ function showWin(){
 $('againBtn').addEventListener('click',()=>{ $('winOverlay').classList.add('hiddenScreen'); state.clicks=0; state.streak=0; refreshHud(); startGame(); });
 
 // ---------- hud ----------
+function clickPower(){ const now=Date.now(); let p=1; if(state.b2>now) p*=2; if(state.b10>now) p*=100; return p; }
+function powerLabel(){
+  let s='Power ×'+clickPower(); const now=Date.now();
+  if(state.b2>now) s+=' · ×2 '+Math.ceil((state.b2-now)/60000)+'m';
+  if(state.b10>now) s+=' · ×100 '+Math.ceil((state.b10-now)/60000)+'m';
+  return s;
+}
 function refreshHud(){
   $('clicksPill').textContent='Clicks: '+state.clicks;
   $('streakPill').textContent='Streak: '+state.streak+(state.rush?' 🔥×2':'');
   $('bestPill').textContent='Best streak: '+state.best;
   $('livesPill').textContent='Decoy hits: '+state.strikes+'/3';
   $('livesPill').classList.toggle('warn',state.strikes>=2);
+  $('powerPill').textContent=powerLabel();
 }
 
 // ---------- scenes cycle ----------
@@ -431,6 +463,26 @@ function startGame(){
   setInterval(()=>{ if(state.running) nextScene(); },45000);
 }
 $('startBtn').addEventListener('click',()=>{ ac(); $('startScreen').classList.add('hiddenScreen'); startGame(); });
+$('bonusBtn').addEventListener('click',()=>{ ac(); refreshShop(); $('bonusOverlay').classList.remove('hiddenScreen'); });
+$('bonusClose').addEventListener('click',()=>{ $('bonusOverlay').classList.add('hiddenScreen'); });
+function refreshShop(){
+  $('walletLine').textContent='Demo wallet: $'+state.wallet+' · '+powerLabel();
+  $('buyBonus').disabled=state.wallet<1;
+  $('buySuper').disabled=state.wallet<10;
+}
+$('buyBonus').addEventListener('click',()=>{
+  if(state.wallet<1) return;
+  state.wallet-=1; state.b2=Date.now()+3600000;
+  sfx.fanfare(); confettiBurst(90); flashScreen();
+  refreshShop(); refreshHud();
+});
+$('buySuper').addEventListener('click',()=>{
+  if(state.wallet<10) return;
+  state.wallet-=10; state.b10=Date.now()+600000;
+  sfx.fanfare(); confettiBurst(160); flashScreen();
+  refreshShop(); refreshHud();
+});
+setInterval(()=>{ if(!$('hud').classList.contains('hiddenScreen')) $('powerPill').textContent=powerLabel(); },1000);
 $('muteBtn').addEventListener('click',()=>{ muted=!muted; $('muteBtn').textContent=muted?'🔇':'🔊'; });
 // extra relocate: sometimes the target slips to a new hiding spot
 setInterval(()=>{ if(state.running&&Math.random()<.4) relocateTarget(); },10000);
