@@ -138,7 +138,7 @@
   <h1 class="logo">CLICK CLICK CASH</h1>
   <div class="tag">Are you gonna be the next click?</div>
   <button class="bigbtn" id="startBtn">Start clicking</button>
-  <div class="note">Prototype demo, one player, simulated counter. The real target HIDES in the scene: it ducks behind bushes, coral, flowers and jars and goes see-through until it peeks back out, and the decoys hide the same way. Click a decoy and you lose your streak, three decoy hits and the target relocates. The live version runs one shared global counter for everyone, real ads play in a slim top bar so you can keep clicking while they run, the ad money funds the prizes, and winners prove themselves with a timed question, a live 10-second clip and identity verification. Clicks stay blind: you never see your number. Bonus Boxes: a $1 Bonus Box makes every click count double for 1 hour, and a $10 Super Box makes every click count 100 times for 10 minutes. They stack, and the extra counted clicks pull the shared counter and the ad money up faster, bringing the prize draws sooner. This prototype sells them with demo money, nothing real is charged. Daily challenge: land 300 clicks in one day and it pays +100 bonus clicks, once a day. One streak shield a day forgives a decoy hit. Show up regularly and the status board earns you badges, for consistency, never for buying more odds. Gold Icon: $10 adds a second clickable target to your scene, in gold, frozen in place. You still have to click it yourself: it buys you an easier target to click, never odds, and playing it well earns a run at the Super Click Board on the status board.</div>
+  <div class="note">Prototype demo, one player, simulated counter. The real target HIDES in the scene: it ducks behind bushes, coral, flowers and jars and goes see-through until it peeks back out, and the decoys hide the same way. Click a decoy and you lose your streak, three decoy hits and the target relocates. The live version runs one shared global counter for everyone, real ads play in a slim top bar so you can keep clicking while they run, the ad money funds the prizes, and winners prove themselves with a timed question, a live 10-second clip and identity verification. Clicks stay blind: you never see your number. Bonus Boxes: a $1 Bonus Box makes every click count double for 1 hour, and a $10 Super Box makes every click count 100 times for 10 minutes. They stack, and the extra counted clicks pull the shared counter and the ad money up faster, bringing the prize draws sooner. This prototype sells them with demo money, nothing real is charged. Daily challenge: land 300 clicks in one day and it pays +100 bonus clicks, once a day. One streak shield a day forgives a decoy hit. Show up regularly and the status board earns you badges, for consistency, never for buying more odds. Freeze: $5 holds the target in place for 1 minute and $10 holds it for 3 minutes. You still make every click yourself; the freeze just makes your click land, never changing odds, and freeze-play earns a run at the Super Click Board on the status board.</div>
   <div style="margin-top:14px;font-size:12px;color:#cfd8ff;"><a href="about.html" style="color:#cfd8ff;text-decoration:underline;" onclick="event.stopPropagation();">About</a> &middot; <a href="how-to-play.html" style="color:#cfd8ff;text-decoration:underline;" onclick="event.stopPropagation();">How to play</a> &middot; <a href="terms-of-service.html" style="color:#cfd8ff;text-decoration:underline;" onclick="event.stopPropagation();">Terms</a> &middot; <a href="privacy-policy.html" style="color:#cfd8ff;text-decoration:underline;" onclick="event.stopPropagation();">Privacy policy</a> &middot; <a href="contact.html" style="color:#cfd8ff;text-decoration:underline;" onclick="event.stopPropagation();">Contact</a></div>
 </div>
 
@@ -153,14 +153,15 @@
 <div class="overlay hiddenScreen" id="bonusOverlay">
   <div class="shopbox">
     <h2 style="margin-bottom:6px;">📦 Bonus Boxes</h2>
-    <p style="font-size:14px;color:#444;"><b>Bonus Box — $1:</b> every click counts double (×2) for 1 hour.<br><b>Super Box — $10:</b> every click counts 100 times (×100) for 10 minutes.<br><b>Gold Icon — $10:</b> adds a second clickable target to your scene, in gold, frozen in place. You still have to click it yourself.</p>
+    <p style="font-size:14px;color:#444;"><b>Bonus Box — $1:</b> every click counts double (×2) for 1 hour.<br><b>Super Box — $10:</b> every click counts 100 times (×100) for 10 minutes.<br><b>Freeze — $5:</b> holds the target in place for 1 minute.<br><b>Freeze — $10:</b> holds the target in place for 3 minutes.</p>
     <p style="font-size:14px;color:#444;margin-top:6px;">Buy both and they stack. Extra counted clicks pull the shared counter and the ad money up faster, which brings the prize draws sooner. Odds per click never change: you just get more clicks.</p>
-    <p style="font-size:14px;color:#444;margin-top:6px;">The gold icon is frozen in place so it is easy to click, but it never changes per-click odds: it buys you an easier target, not chances. Click the gold target and your gold tally climbs on the status board; own the icon and keep it climbing and the status board seats you on the <b>Super Click Board</b>.</p>
+    <p style="font-size:14px;color:#444;margin-top:6px;">A freeze holds the target still so it is easy to click, but it never changes per-click odds: your clicks are worth exactly what everyone else’s are, and you still make every click yourself. Freeze-play taps count toward the <b>Super Click Board</b> on the status board, recognition only.</p>
     <p style="font-size:14px;color:#444;margin-top:6px;">Demo money only: this prototype charges nothing real.</p>
     <div id="walletLine" style="font-weight:900;margin:10px 0;">Demo wallet: $100 · Power ×1</div>
     <button class="bigbtn" id="buyBonus" style="padding:12px 22px;">Bonus Box · $1</button>
     <button class="bigbtn" id="buySuper" style="padding:12px 22px;">Super Box · $10</button>
-    <button class="bigbtn" id="buyGold" style="padding:12px 22px;">Gold Icon · $10</button>
+    <button class="bigbtn" id="buyFreeze1" style="padding:12px 22px;">Freeze 1 min · $5</button>
+    <button class="bigbtn" id="buyFreeze3" style="padding:12px 22px;">Freeze 3 min · $10</button>
     <button class="bigbtn" id="bonusClose" style="padding:12px 22px;background:#555;">Back to clicking</button>
   </div>
 </div>
@@ -348,7 +349,6 @@ function spawn(scene){
     state.entities.push(ent);
   };
   mk(scene.target,'target',-1);
-  if(goldOwned()) mk(scene.target,'target',-2,true);
   scene.decoys.forEach((d,i)=>mk(d,'decoy',i));
 }
 
@@ -361,7 +361,10 @@ function nearestProp(e){
 function step(){
   if(!state.running)return;
   state.entities.forEach(e=>{
-    if(e.gold) return; // gold icon: frozen in place, easy to click, never moves or hides
+    if(e.type==='target'){
+      if(freezeActive()){ e.el.classList.add('goldT'); e.el.style.opacity=1; return; } // frozen: holds still, easy to click, never moves or hides
+      e.el.classList.remove('goldT');
+    }
     const el=e.el;
     const x=parseFloat(el.style.left), y=parseFloat(el.style.top);
     e.x=()=>x; e.y=()=>y;
@@ -420,7 +423,7 @@ function hit(e,ev){
   if(!state.running)return;
   const x=ev.clientX,y=ev.clientY;
   if(e.type==='target'){
-    sfx.pop(); ripple(x,y,'#ffd200'); burst(x,y,['✨','⭐','💫','🌟']); if(e.gold){ state.goldTaps++; try{ localStorage.setItem('ccc_goldtaps',String(state.goldTaps)); }catch(err){} floatTxt(x,y,'+'+clickPower()+' 🥇','#ffd200'); } else { floatTxt(x,y,'+'+clickPower(),CCOLORS[state.taps%CCOLORS.length]); }
+    sfx.pop(); ripple(x,y,'#ffd200'); burst(x,y,['✨','⭐','💫','🌟']); if(e.type==='target'&&freezeActive()){ state.goldTaps++; try{ localStorage.setItem('ccc_goldtaps',String(state.goldTaps)); }catch(err){} floatTxt(x,y,'+'+clickPower()+' 🥇','#ffd200'); } else { floatTxt(x,y,'+'+clickPower(),CCOLORS[state.taps%CCOLORS.length]); }
     const pw=clickPower(); state.taps++; state.clicks+=pw; dailyClick(pw); state.streak++; state.best=Math.max(state.best,state.streak);
     if(state.streak%5===0) sfx.streak(state.streak);
     if(state.taps%25===0){ flashScreen(); confettiBurst(60); floatTxt(innerWidth/2,innerHeight/2,'MOMENTUM!','#ffd200'); }
@@ -516,12 +519,13 @@ function badgesTxt(){
   if(run>=2) parts.push('🔥 Regular '+run+' days');
   if(d.done) parts.push('⭐ Daily done');
   if(!shieldLeftToday()) parts.push('🛡 Shield used');
-  if(goldOwned()) parts.push(state.goldTaps>=250?'🥇 Super Click Board':'🥇 Gold icon '+state.goldTaps+'/250');
+  if(state.goldTaps>0) parts.push(state.goldTaps>=250?'🥇 Super Click Board':'🥇 Freeze-play '+state.goldTaps+'/250');
   return parts.join('  ');
 }
 
-// ---------- v8: gold icon (paid second target; you still click it yourself) ----------
-function goldOwned(){ try{ return localStorage.getItem('ccc_gold')==='1'; }catch(e){ return false; } }
+// ---------- v9: target freeze ($5 = 1 min, $10 = 3 min; you still click every click yourself) ----------
+function freezeUntilMs(){ try{ return parseInt(localStorage.getItem('ccc_freeze')||'0',10)||0; }catch(e){ return 0; } }
+function freezeActive(){ return Date.now()<freezeUntilMs(); }
 
 // ---------- hud ----------
 function clickPower(){ const now=Date.now(); let p=1; if(state.b2>now) p*=2; if(state.b10>now) p*=100; return p; }
@@ -539,7 +543,9 @@ function refreshHud(){
   $('livesPill').classList.toggle('warn',state.strikes>=2);
   $('powerPill').textContent=powerLabel();
   const gp=$('goldPill');
-  if(goldOwned()){ gp.style.display=''; gp.textContent='🥇 Gold icon · '+state.goldTaps+'/250 to Super Click Board'; } else { gp.style.display='none'; }
+  if(freezeActive()){ gp.style.display=''; const left=Math.ceil((freezeUntilMs()-Date.now())/1000); gp.textContent='❄️ Target frozen · '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'); }
+  else if(state.goldTaps>0){ gp.style.display=''; gp.textContent='🥇 '+state.goldTaps+'/250 to Super Click Board'; }
+  else { gp.style.display='none'; }
   const daily=ls('ccc_daily_'+dkey())||{n:0,done:false}; $('dailyPill').textContent='Daily: '+Math.min(daily.n,GOAL)+'/'+GOAL+(daily.done?' ✅':'');
   $('badgePill').textContent=badgesTxt();
 }
@@ -573,9 +579,8 @@ function refreshShop(){
   $('walletLine').textContent='Demo wallet: $'+state.wallet+' · '+powerLabel();
   $('buyBonus').disabled=state.wallet<1;
   $('buySuper').disabled=state.wallet<10;
-  const gOwned=goldOwned();
-  $('buyGold').disabled=state.wallet<10||gOwned;
-  $('buyGold').textContent=gOwned?'Gold Icon owned ✓':'Gold Icon · $10';
+  $('buyFreeze1').disabled=state.wallet<5;
+  $('buyFreeze3').disabled=state.wallet<10;
 }
 $('buyBonus').addEventListener('click',()=>{
   if(state.wallet<1) return;
@@ -590,12 +595,15 @@ $('buySuper').addEventListener('click',()=>{
   refreshShop(); refreshHud();
 });
 
-$('buyGold').addEventListener('click',()=>{
-  if(state.wallet<10||goldOwned()) return;
-  state.wallet-=10; try{ localStorage.setItem('ccc_gold','1'); }catch(err){}
+function buyFreeze(cost,ms){
+  if(state.wallet<cost) return;
+  state.wallet-=cost;
+  try{ localStorage.setItem('ccc_freeze',String(Math.max(Date.now(),freezeUntilMs())+ms)); }catch(err){}
   sfx.fanfare(); confettiBurst(160); flashScreen();
-  spawn(SCENES[state.sceneIdx]); refreshShop(); refreshHud();
-});
+  refreshShop(); refreshHud();
+}
+$('buyFreeze1').addEventListener('click',()=>buyFreeze(5,60000));
+$('buyFreeze3').addEventListener('click',()=>buyFreeze(10,180000));
 setInterval(()=>{ if(!$('hud').classList.contains('hiddenScreen')) $('powerPill').textContent=powerLabel(); },1000);
 $('muteBtn').addEventListener('click',()=>{ muted=!muted; $('muteBtn').textContent=muted?'🔇':'🔊'; if(muted)musicStop(); else if(state.running)musicStart(); });
 // extra relocate: sometimes the target slips to a new hiding spot
