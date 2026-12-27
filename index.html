@@ -604,7 +604,7 @@ function buyFreeze(cost,ms){
 }
 $('buyFreeze1').addEventListener('click',()=>buyFreeze(5,60000));
 $('buyFreeze3').addEventListener('click',()=>buyFreeze(10,180000));
-setInterval(()=>{ if(!$('hud').classList.contains('hiddenScreen')) $('powerPill').textContent=powerLabel(); },1000);
+setInterval(()=>{ if(!$('hud').classList.contains('hiddenScreen')) refreshHud(); },1000); // live freeze countdown ticks every second
 $('muteBtn').addEventListener('click',()=>{ muted=!muted; $('muteBtn').textContent=muted?'🔇':'🔊'; if(muted)musicStop(); else if(state.running)musicStart(); });
 // extra relocate: sometimes the target slips to a new hiding spot
 setInterval(()=>{ if(state.running&&Math.random()<.4) relocateTarget(); },10000);
