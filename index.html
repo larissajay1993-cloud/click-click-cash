@@ -137,8 +137,9 @@
   <div id="coinRain"></div>
   <h1 class="logo">CLICK CLICK CASH</h1>
   <div class="tag">Are you gonna be the next click?</div>
-  <button class="bigbtn" id="startBtn">Start clicking</button>
-  <div class="note">Prototype demo, one player, simulated counter. The real target HIDES in the scene: it ducks behind bushes, coral, flowers and jars and goes see-through until it peeks back out, and the decoys hide the same way. Click a decoy and you lose your streak, three decoy hits and the target relocates. The live version runs one shared global counter for everyone, real ads play in a slim top bar so you can keep clicking while they run, the ad money funds the prizes, and winners prove themselves with a timed question, a live 10-second clip and identity verification. Clicks stay blind: you never see your number. Bonus Boxes: a $1 Bonus Box makes every click count double for 1 hour, and a $10 Super Box makes every click count 100 times for 10 minutes. They stack, and the extra counted clicks pull the shared counter and the ad money up faster, bringing the prize draws sooner. This prototype sells them with demo money, nothing real is charged. Daily challenge: land 300 clicks in one day and it pays +100 bonus clicks, once a day. One streak shield a day forgives a decoy hit. Show up regularly and the status board earns you badges, for consistency, never for buying more odds. Freeze: $5 holds the target in place for 1 minute and $10 holds it for 3 minutes. You still make every click yourself; the freeze just makes your click land, never changing odds, and freeze-play earns a run at the Super Click Board on the status board.</div>
+  <label style="display:flex;gap:8px;align-items:flex-start;max-width:360px;margin:0 auto 10px;text-align:left;font-size:13px;color:#cfe6cf;cursor:pointer;"><input type="checkbox" id="termsOk" style="margin-top:3px;"><span>I have read and agree to the <a href="terms-of-service.html" target="_blank" style="color:#8fd14f;">Terms of Service</a>, including the prize draw rules and the acceptance and waiver they contain.</span></label>
+  <button class="bigbtn" id="startBtn" disabled style="opacity:.5;">Agree &amp; play</button>
+  <div class="note">Prototype demo, one player, simulated counter. The real target HIDES in the scene: it ducks behind bushes, coral, flowers and jars and goes see-through until it peeks back out, and the decoys hide the same way. Click a decoy and you lose your streak, three decoy hits and the target relocates. The live version runs one shared global counter for everyone, real ads play in a slim top bar so you can keep clicking while they run, the ad money funds the prizes, and winners prove themselves with a timed question, a live 10-second clip and identity verification. Clicks stay blind: you never see your number. Bonus Boxes: a $1 Bonus Box makes every click count double for 1 hour, and a $10 Super Box makes every click count 100 times for 10 minutes. They stack, and the extra counted clicks pull the shared counter and the ad money up faster, bringing the prize draws sooner. This prototype sells them with demo money, nothing real is charged. Daily challenge: land 300 clicks in one day and it pays +100 bonus clicks, once a day. One streak shield a day forgives a decoy hit. Show up regularly and the status board earns you badges, for consistency, never for buying more odds. Charity donations: donate $5 to a registered charity of your own choice and the thank-you is a frozen target for 1 minute; donate $10 and it stays frozen for 3. The donation counts toward the game’s revenue tally like any other dollar. You still make every click yourself; the freeze just makes your click land, never changing odds, and freeze-play earns a run at the Super Click Board on the status board.</div>
   <div style="margin-top:14px;font-size:12px;color:#cfd8ff;"><a href="about.html" style="color:#cfd8ff;text-decoration:underline;" onclick="event.stopPropagation();">About</a> &middot; <a href="how-to-play.html" style="color:#cfd8ff;text-decoration:underline;" onclick="event.stopPropagation();">How to play</a> &middot; <a href="terms-of-service.html" style="color:#cfd8ff;text-decoration:underline;" onclick="event.stopPropagation();">Terms</a> &middot; <a href="privacy-policy.html" style="color:#cfd8ff;text-decoration:underline;" onclick="event.stopPropagation();">Privacy policy</a> &middot; <a href="contact.html" style="color:#cfd8ff;text-decoration:underline;" onclick="event.stopPropagation();">Contact</a></div>
 </div>
 
@@ -153,15 +154,16 @@
 <div class="overlay hiddenScreen" id="bonusOverlay">
   <div class="shopbox">
     <h2 style="margin-bottom:6px;">📦 Bonus Boxes</h2>
-    <p style="font-size:14px;color:#444;"><b>Bonus Box — $1:</b> every click counts double (×2) for 1 hour.<br><b>Super Box — $10:</b> every click counts 100 times (×100) for 10 minutes.<br><b>Freeze — $5:</b> holds the target in place for 1 minute.<br><b>Freeze — $10:</b> holds the target in place for 3 minutes.</p>
+    <p style="font-size:14px;color:#444;"><b>Bonus Box — $1:</b> every click counts double (×2) for 1 hour.<br><b>Super Box — $10:</b> every click counts 100 times (×100) for 10 minutes.<br><b>Donation + thank-you — $5:</b> donate $5 to the registered charity you choose, thank-you freeze 1 minute.<br><b>Donation + thank-you — $10:</b> donate $10 to your charity, thank-you freeze 3 minutes.</p>
     <p style="font-size:14px;color:#444;margin-top:6px;">Buy both and they stack. Extra counted clicks pull the shared counter and the ad money up faster, which brings the prize draws sooner. Odds per click never change: you just get more clicks.</p>
-    <p style="font-size:14px;color:#444;margin-top:6px;">A freeze holds the target still so it is easy to click, but it never changes per-click odds: your clicks are worth exactly what everyone else’s are, and you still make every click yourself. Freeze-play taps count toward the <b>Super Click Board</b> on the status board, recognition only.</p>
+    <p style="font-size:14px;color:#444;margin-top:6px;">Donations go to the registered charity you choose (name it below), and the frozen target is only a thank-you for being generous. It never changes per-click odds: your clicks are worth exactly what everyone else’s are, and you still make every click yourself. Donations count toward the game’s revenue tally like any other dollar. Freeze-play taps count toward the <b>Super Click Board</b> on the status board, recognition only.</p>
     <p style="font-size:14px;color:#444;margin-top:6px;">Demo money only: this prototype charges nothing real.</p>
     <div id="walletLine" style="font-weight:900;margin:10px 0;">Demo wallet: $100 · Power ×1</div>
     <button class="bigbtn" id="buyBonus" style="padding:12px 22px;">Bonus Box · $1</button>
     <button class="bigbtn" id="buySuper" style="padding:12px 22px;">Super Box · $10</button>
-    <button class="bigbtn" id="buyFreeze1" style="padding:12px 22px;">Freeze 1 min · $5</button>
-    <button class="bigbtn" id="buyFreeze3" style="padding:12px 22px;">Freeze 3 min · $10</button>
+    <div style="margin:10px 0 4px;"><input id="charityName" type="text" placeholder="Your chosen registered charity" maxlength="120" style="padding:10px 12px;border-radius:10px;border:2px solid #bbb;font-size:14px;width:min(340px,90%);"></div>
+    <button class="bigbtn" id="buyFreeze1" style="padding:12px 22px;">Donate $5 · thank-you: freeze 1 min</button>
+    <button class="bigbtn" id="buyFreeze3" style="padding:12px 22px;">Donate $10 · thank-you: freeze 3 min</button>
     <button class="bigbtn" id="bonusClose" style="padding:12px 22px;background:#555;">Back to clicking</button>
   </div>
 </div>
@@ -572,7 +574,8 @@ function startGame(){
   requestAnimationFrame(step);
   setInterval(()=>{ if(state.running) nextScene(); },45000);
 }
-$('startBtn').addEventListener('click',()=>{ ac(); musicStart(); $('startScreen').classList.add('hiddenScreen'); startGame(); });
+$('startBtn').addEventListener('click',()=>{ if(!$('termsOk').checked) return; try{localStorage.setItem('ccc_terms_ok','1');}catch(e){} ac(); musicStart(); $('startScreen').classList.add('hiddenScreen'); startGame(); });
+(function(){ const tb=$('termsOk'), sb=$('startBtn'); if(!tb||!sb) return; try{ if(localStorage.getItem('ccc_terms_ok')==='1'){ tb.checked=true; } }catch(e){} const ui=()=>{ sb.disabled=!tb.checked; sb.style.opacity=tb.checked?'':'0.5'; }; tb.addEventListener('change',ui); ui(); })();
 $('bonusBtn').addEventListener('click',()=>{ ac(); refreshShop(); $('bonusOverlay').classList.remove('hiddenScreen'); });
 $('bonusClose').addEventListener('click',()=>{ $('bonusOverlay').classList.add('hiddenScreen'); });
 function refreshShop(){
@@ -596,9 +599,11 @@ $('buySuper').addEventListener('click',()=>{
 });
 
 function buyFreeze(cost,ms){
+  const ch=($('charityName')&&$('charityName').value.trim())||'';
+  if(!ch){ const w=$('walletLine'); if(w) w.textContent='Demo wallet: $'+state.wallet+' · Power ×1 \u00b7 name your charity first'; return; }
   if(state.wallet<cost) return;
   state.wallet-=cost;
-  try{ localStorage.setItem('ccc_freeze',String(Math.max(Date.now(),freezeUntilMs())+ms)); }catch(err){}
+  try{ localStorage.setItem('ccc_freeze',String(Math.max(Date.now(),freezeUntilMs())+ms)); localStorage.setItem('ccc_charity',ch); }catch(err){}
   sfx.fanfare(); confettiBurst(160); flashScreen();
   refreshShop(); refreshHud();
 }
